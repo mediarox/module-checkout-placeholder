@@ -12,10 +12,18 @@ use Magento\Framework\View\Element\Template;
 ?>
 <?php $config = $block->getData('config_view_model')->getConfig(); ?>
 <?php if ($config->getEnableRequiredMark()): ?>
-    <?php $requiredMark = $config->getCustomRequiredMark(); ?>
+    <?php
+    // Admin-settable value inside a single-quoted CSS string. No framework
+    // escaper covers CSS, and escapeJs would emit \uXXXX, which CSS rejects.
+    // Backslash and quote need escaping; a raw newline would end the literal.
+    $requiredMark = addcslashes(
+        (string) preg_replace('/[\r\n]+/', '', (string) $config->getCustomRequiredMark()),
+        "\\'"
+    );
+    ?>
     <style>
         .fieldset > .field.required > .label::after, .fieldset > .fields > .field.required > .label::after, .fieldset > .field._required > .label::after, .fieldset > .fields > .field._required > .label::after {
-            content: '<?= $requiredMark ?>';
+            content: '<?= /* @noEscape */ $requiredMark ?>';
         }
     </style>
 <?php else: ?>
